@@ -227,7 +227,11 @@ Accept wildcard characters: False
 
 ### -RolePermissions
 
-Specifies permissions for the role definition.
+Specifies the permissions that the custom Microsoft Entra role grants when assigned. Each role permission contains an `AllowedResourceActions` collection of Microsoft Entra directory resource actions, not Microsoft Graph OAuth permission scopes.
+
+The examples use `microsoft.directory/applications/basic/read`, a resource action also shown in the [Microsoft Graph create role definition example](/graph/api/rbacapplication-post-roledefinitions?view=graph-rest-1.0). Other documented app registration permissions include `microsoft.directory/applications/standard/read` for standard properties and `microsoft.directory/applications/owners/read` for owners. Choose only the actions required for the role. See [Application registration permissions for custom roles](/entra/identity/role-based-access-control/custom-available-permissions) and [Custom roles overview](/entra/identity/role-based-access-control/custom-overview) for supported actions and their scope.
+
+These actions are separate from the `RoleManagement.ReadWrite.Directory` Microsoft Graph scope used to create the role definition. Creating the definition doesn't assign the role to a principal.
 
 ```yaml
 Type: System.Collections.Generic.List`1[Microsoft.Open.MSGraph.Model.RolePermission]
