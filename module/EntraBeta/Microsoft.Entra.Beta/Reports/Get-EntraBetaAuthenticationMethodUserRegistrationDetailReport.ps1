@@ -87,11 +87,11 @@ function Get-EntraBetaAuthenticationMethodUserRegistrationDetailReport {
                 $all = $All.IsPresent
                 $increment = $topCount - ($data.Count)
     
-                while ($response.PSObject.Properties["`@odata.nextLink"] -and (($all -and $increment -lt 0) -or $increment -gt 0)) {
+                while ($response.'@odata.nextLink' -and (($all -and $increment -lt 0) -or $increment -gt 0)) {
                     $params["Uri"] = $response.'@odata.nextLink'
                     if ($increment -gt 0) {
                         $topValue = [Math]::Min($increment, 999)
-                        $params["Uri"] = $params["Uri"].Replace('`$top=999', "`$top=$topValue")
+                        $params["Uri"] = $params["Uri"].Replace('$top=999', "`$top=$topValue")
                         $increment -= $topValue
                     }
                     $response = Invoke-MgGraphRequest @params

@@ -72,6 +72,40 @@ Describe "Tests for Get-EntraBetaAuthenticationMethodUserRegistrationDetailRepor
             $true
         }
     }
+    It "Should return the results from every page when All is specified" {
+        Mock -CommandName Invoke-MgGraphRequest -ModuleName Microsoft.Entra.Beta.Reports -MockWith {
+            if ($Uri -like "*skiptoken*") {
+                return @{ "value" = @(@{ "id" = "user-3" }) }
+            }
+            return @{
+                "@odata.nextLink" = 'https://graph.microsoft.com/beta/reports/authenticationMethods/userRegistrationDetails?$skiptoken=page2'
+                "value"           = @(@{ "id" = "user-1" }, @{ "id" = "user-2" })
+            }
+        }
+
+        $result = Get-EntraBetaAuthenticationMethodUserRegistrationDetailReport -All
+        $result | Should -HaveCount 3
+        Should -Invoke -CommandName Invoke-MgGraphRequest -ModuleName Microsoft.Entra.Beta.Reports -Times 2 -Exactly
+    }
+
+    It "Should only request the remaining items from the next page when Top is greater than the page size" {
+        Mock -CommandName Invoke-MgGraphRequest -ModuleName Microsoft.Entra.Beta.Reports -MockWith {
+            if ($Uri -like "*skiptoken*") {
+                return @{ "value" = @(@{ "id" = "last" }) }
+            }
+            return @{
+                "@odata.nextLink" = 'https://graph.microsoft.com/beta/reports/authenticationMethods/userRegistrationDetails?$top=999&$skiptoken=page2'
+                "value"           = @(1..999 | ForEach-Object { @{ "id" = "item-$_" } })
+            }
+        }
+
+        $result = Get-EntraBetaAuthenticationMethodUserRegistrationDetailReport -Top 1000
+        $result | Should -HaveCount 1000
+        Should -Invoke -CommandName Invoke-MgGraphRequest -ModuleName Microsoft.Entra.Beta.Reports -Times 1 -Exactly -ParameterFilter {
+            $Uri -like '*$top=1&$skiptoken=page2'
+        }
+    }
+
     It "Should execute successfully without throwing an error " {
         # Disable confirmation prompts
         $originalDebugPreference = $DebugPreference
